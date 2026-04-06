@@ -181,6 +181,17 @@ void EpubReaderActivity::loop() {
     return;
   }
 
+  // Hold page button for 2s: navigate to adjacent book in the same folder.
+  // Only fires when longPressChapterSkip is on (release-based detection ensures
+  // the button is already released before the new activity starts).
+  if (SETTINGS.longPressChapterSkip && mappedInput.getHeldTime() >= ReaderUtils::GO_NEXT_BOOK_MS) {
+    const auto adjacentPath = ReaderUtils::findAdjacentBook(epub->getPath(), nextTriggered);
+    if (!adjacentPath.empty()) {
+      activityManager.goToReader(adjacentPath);
+      return;
+    }
+  }
+
   // any botton press when at end of the book goes back to the last page
   if (currentSpineIndex > 0 && currentSpineIndex >= epub->getSpineItemsCount()) {
     currentSpineIndex = epub->getSpineItemsCount() - 1;

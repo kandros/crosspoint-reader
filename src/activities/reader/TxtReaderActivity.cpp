@@ -76,6 +76,15 @@ void TxtReaderActivity::loop() {
     return;
   }
 
+  // Hold page button for 2s: navigate to adjacent book in the same folder.
+  if (SETTINGS.longPressChapterSkip && mappedInput.getHeldTime() >= ReaderUtils::GO_NEXT_BOOK_MS) {
+    const auto adjacentPath = ReaderUtils::findAdjacentBook(txt->getPath(), nextTriggered);
+    if (!adjacentPath.empty()) {
+      activityManager.goToReader(adjacentPath);
+      return;
+    }
+  }
+
   if (prevTriggered && currentPage > 0) {
     currentPage--;
     requestUpdate();

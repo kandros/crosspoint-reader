@@ -16,6 +16,7 @@
 #include "CrossPointState.h"
 #include "MappedInputManager.h"
 #include "RecentBooksStore.h"
+#include "ReaderUtils.h"
 #include "XtcReaderChapterSelectionActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
@@ -96,6 +97,15 @@ void XtcReaderActivity::loop() {
 
   if (!prevTriggered && !nextTriggered) {
     return;
+  }
+
+  // Hold page button for 2s: navigate to adjacent book in the same folder.
+  if (SETTINGS.longPressChapterSkip && mappedInput.getHeldTime() >= ReaderUtils::GO_NEXT_BOOK_MS) {
+    const auto adjacentPath = ReaderUtils::findAdjacentBook(xtc->getPath(), nextTriggered);
+    if (!adjacentPath.empty()) {
+      activityManager.goToReader(adjacentPath);
+      return;
+    }
   }
 
   // Handle end of book

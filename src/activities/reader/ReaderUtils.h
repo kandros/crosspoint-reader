@@ -4,11 +4,21 @@
 #include <GfxRenderer.h>
 #include <Logging.h>
 
+#include <string>
+
 #include "MappedInputManager.h"
 
 namespace ReaderUtils {
 
 constexpr unsigned long GO_HOME_MS = 1000;
+// Hold page button for 2s to navigate to the adjacent book in the same folder.
+// Only active when longPressChapterSkip is enabled (release-based detection).
+constexpr unsigned long GO_NEXT_BOOK_MS = 2000;
+
+// Returns the path of the next or previous book file in the same directory as
+// currentBookPath, using the same natural sort order as FileBrowserActivity.
+// Returns an empty string if no adjacent book exists.
+std::string findAdjacentBook(const std::string& currentBookPath, bool next);
 
 inline void applyOrientation(GfxRenderer& renderer, const uint8_t orientation) {
   switch (orientation) {
